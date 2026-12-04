@@ -27,11 +27,10 @@ echo "==> Ensuring PostgreSQL is running..."
 brew services start postgresql@17 2>/dev/null || true
 echo "    PostgreSQL ready."
 
-echo "==> Restarting Ollama (num_ctx=16384)..."
-pkill -x ollama 2>/dev/null
-pkill -f llama-server 2>/dev/null
-sleep 2
-OLLAMA_NUM_CTX=16384 OLLAMA_KEEP_ALIVE=-1 ollama serve > /tmp/ollama.log 2>&1 &
+echo "==> Ensuring Ollama LaunchAgent is loaded and running..."
+# Load the agent if not already registered; kickstart re-launches it if it crashed.
+launchctl load -w ~/Library/LaunchAgents/com.3rassist.ollama.plist 2>/dev/null || true
+launchctl kickstart -k "gui/$(id -u)/com.3rassist.ollama" 2>/dev/null || true
 sleep 3
 
 echo "==> Building frontend..."
