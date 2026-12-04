@@ -21,7 +21,7 @@ PAYLOAD = {
 
 def main() -> int:
     request = urllib.request.Request(
-        f"{BASE_URL}/analyze",
+        f"{BASE_URL}/api/analyze",
         data=json.dumps(PAYLOAD).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",

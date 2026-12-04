@@ -89,7 +89,7 @@ def test_search_returns_ranked_recommendations():
     client = _search_client(entries)
 
     response = client.post(
-        "/search",
+        "/api/search",
         json={
             "params": {
                 "endpoint_category": "acute_toxicity",
@@ -124,7 +124,7 @@ def test_search_applies_three_r_filter():
     client = _search_client(entries)
 
     response = client.post(
-        "/search",
+        "/api/search",
         json={
             "params": {
                 "endpoint_category": "acute_toxicity",
@@ -161,7 +161,7 @@ def test_search_applies_jurisdiction_filter():
     client = _search_client(entries)
 
     response = client.post(
-        "/search",
+        "/api/search",
         json={
             "params": {
                 "endpoint_category": "acute_toxicity",
@@ -186,7 +186,7 @@ def test_search_without_database_returns_503(monkeypatch):
     app = create_app()
     client = TestClient(app)
     response = client.post(
-        "/search",
+        "/api/search",
         json={
             "params": {
                 "endpoint_category": "acute_toxicity",

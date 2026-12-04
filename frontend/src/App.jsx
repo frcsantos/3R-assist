@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import TopNav from './components/TopNav'
+import VocabularyWarning from './components/VocabularyWarning'
 import { analyzeProtocol } from './lib/analyze'
 import AdminPage from './pages/AdminPage'
 import AnalyzePage from './pages/AnalyzePage'
@@ -15,15 +16,24 @@ import ResultsPage from './pages/ResultsPage'
 import { loadVocabularies } from './lib/vocabularies'
 
 export default function App() {
-  // Re-render once the vocabularies from the database are loaded.
-  const [, setVocabulariesLoaded] = useState(false)
-  useEffect(() => {
-    loadVocabularies().then(setVocabulariesLoaded)
+  // Setting the result also re-renders once the vocabularies from the database arrive.
+  const [vocabularies, setVocabularies] = useState({ failed: [], loading: true })
+  const fetchVocabularies = useCallback(() => {
+    loadVocabularies().then((failed) => setVocabularies({ failed, loading: false }))
   }, [])
+  useEffect(fetchVocabularies, [fetchVocabularies])
+
+  const retryVocabularies = () => {
+    setVocabularies((current) => ({ ...current, loading: true }))
+    fetchVocabularies()
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav />
+      {vocabularies.failed.length > 0 && (
+        <VocabularyWarning loading={vocabularies.loading} onRetry={retryVocabularies} />
+      )}
       <Routes>
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin/:section" element={<AdminPage />} />

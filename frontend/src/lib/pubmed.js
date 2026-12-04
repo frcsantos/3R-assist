@@ -1,4 +1,4 @@
-import { apiFetch } from './api'
+import { API_BASE, API_TOKEN, apiFetch } from './api'
 
 export async function analyzePubMed({ protocol_text, params, lang }) {
   return apiFetch('/pubmed/analyze', {
@@ -6,9 +6,6 @@ export async function analyzePubMed({ protocol_text, params, lang }) {
     body: JSON.stringify({ protocol_text, params, lang }),
   })
 }
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
-const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
 /**
  * Streaming version — uses SSE so Cloudflare doesn't 524 on long LLM runs.

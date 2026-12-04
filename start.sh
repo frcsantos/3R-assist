@@ -5,6 +5,7 @@
 PROJECT="$HOME/projects/3R_assist_basket2"
 UVICORN="/Users/fsantos/miniconda3/bin/uvicorn"
 NPM="/opt/homebrew/bin/npm"
+PYTHON="/Users/fsantos/miniconda3/bin/python"
 
 echo "==> Stopping any existing processes on ports 8000 and 5173..."
 lsof -ti:8000 | xargs kill -9 2>/dev/null
@@ -52,6 +53,12 @@ end tell"
 
 echo "==> Waiting for backend to start..."
 sleep 3
+
+echo "==> Checking the deployment..."
+if ! "$PYTHON" "$PROJECT/backend/scripts/check_deploy.py" http://127.0.0.1:8000 https://assist3r.com; then
+    echo "Deployment check FAILED. See the lines above."
+    exit 1
+fi
 
 echo ""
 echo "Done. App is at https://assist3r.com"

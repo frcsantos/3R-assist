@@ -88,7 +88,7 @@ def test_list_methods_catalogue(monkeypatch):
 
     get_settings.cache_clear()
     client = _client()
-    response = client.get("/methods?lang=pt")
+    response = client.get("/api/methods?lang=pt")
     assert response.status_code == 200
     body = response.json()
     assert len(body["methods"]) == 1
@@ -111,7 +111,7 @@ def test_list_documents_filtered(monkeypatch):
     get_settings.cache_clear()
     client = _client()
     response = client.get(
-        "/documents",
+        "/api/documents",
         params=[("category", "regulation"), ("category", "guideline")],
     )
     assert response.status_code == 200

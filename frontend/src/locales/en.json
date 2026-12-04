@@ -1,4 +1,8 @@
 {
+  "vocabulary": {
+    "loadError": "Some option lists could not be loaded, so the choices shown may be incomplete.",
+    "retry": "Try again"
+  },
   "nav": {
     "analyze": "Analyze",
     "explore": "Explore",

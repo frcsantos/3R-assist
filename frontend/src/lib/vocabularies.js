@@ -52,8 +52,9 @@ export async function loadApplications() {
     setApplications(items.map((item) => item.slug))
     registerLabels(['s2', 'enums', 'application'], items, (item) => item.slug)
     return true
-  } catch {
-    // Keep the fallback list; the form still works with the default value.
+  } catch (err) {
+    // Keep the fallback list; the app shows a warning (see loadVocabularies).
+    console.error(err)
     return false
   }
 }
@@ -68,7 +69,8 @@ export async function loadRoutes() {
     setRoutes(items.map((item) => item.slug))
     registerLabels(['s2', 'enums', 'route'], items, (item) => item.slug)
     return true
-  } catch {
+  } catch (err) {
+    console.error(err)
     return false
   }
 }
@@ -83,7 +85,8 @@ export async function loadSpecies() {
     setSpecies(items.map((item) => item.slug))
     registerLabels(['s2', 'enums', 'species'], items, (item) => item.slug)
     return true
-  } catch {
+  } catch (err) {
+    console.error(err)
     return false
   }
 }
@@ -98,7 +101,8 @@ export async function loadEndpoints() {
     setEndpointCategories(items.map((item) => item.slug))
     registerLabels(['s2', 'enums', 'endpointCategory'], items, (item) => item.slug)
     return true
-  } catch {
+  } catch (err) {
+    console.error(err)
     return false
   }
 }
@@ -116,19 +120,25 @@ export async function loadEnumTerms() {
       if (path) registerLabels(path, items, (item) => item.code)
     }
     return Object.keys(domains).length > 0
-  } catch {
+  } catch (err) {
+    console.error(err)
     return false
   }
 }
 
-export function loadVocabularies() {
-  return Promise.all([
-    loadApplications(),
-    loadRoutes(),
-    loadSpecies(),
-    loadEndpoints(),
-    loadEnumTerms(),
-  ]).then(
-    (results) => results.some(Boolean),
-  )
+const LOADERS = {
+  applications: loadApplications,
+  routes: loadRoutes,
+  species: loadSpecies,
+  endpoints: loadEndpoints,
+  enums: loadEnumTerms,
+}
+
+/** Load every vocabulary. Resolves with the names of those that failed or came back empty. */
+export async function loadVocabularies() {
+  const names = Object.keys(LOADERS)
+  const results = await Promise.all(names.map((name) => LOADERS[name]()))
+  const failed = names.filter((_, index) => !results[index])
+  if (failed.length) console.error(`Vocabularies not loaded: ${failed.join(', ')}`)
+  return failed
 }

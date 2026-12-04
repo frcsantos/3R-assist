@@ -14,18 +14,9 @@ export default defineConfig({
     fs: {
       allow: [rootDir, repoRoot],
     },
+    // Also used by `vite preview`. All backend routes live under /api.
     proxy: {
-      '/analyze': 'http://localhost:8001',
-      '/search': 'http://localhost:8001',
-      '/admin': 'http://localhost:8001',
-      '/health': 'http://localhost:8001',
-      '/pubmed': 'http://localhost:8001',
-      '/methods': 'http://localhost:8001',
-      '/documents': 'http://localhost:8001',
-      '/vocabularies': 'http://localhost:8001',
-      // Barra final: '/auth' sozinho é uma página do frontend.
-      '/auth/': 'http://localhost:8001',
-      '/feedback': 'http://localhost:8001',
+      '/api': 'http://localhost:8001',
     },
   },
 })

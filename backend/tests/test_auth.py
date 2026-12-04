@@ -31,7 +31,7 @@ def _client() -> TestClient:
 
 def test_status_reports_disabled_by_default():
     with _client() as client:
-        response = client.get("/auth/status")
+        response = client.get("/api/auth/status")
     assert response.status_code == 200
     assert response.json() == {"enabled": False}
 
@@ -39,10 +39,10 @@ def test_status_reports_disabled_by_default():
 @pytest.mark.parametrize(
     ("method", "path", "kwargs"),
     [
-        ("get", "/auth/me", {}),
-        ("post", "/auth/magic-link", {"json": {"email": "a@b.org"}}),
-        ("post", "/auth/verify", {"json": {"token": "whatever"}}),
-        ("post", "/auth/logout", {}),
+        ("get", "/api/auth/me", {}),
+        ("post", "/api/auth/magic-link", {"json": {"email": "a@b.org"}}),
+        ("post", "/api/auth/verify", {"json": {"token": "whatever"}}),
+        ("post", "/api/auth/logout", {}),
     ],
 )
 def test_gated_endpoints_are_404_while_disabled(method, path, kwargs):
@@ -158,7 +158,7 @@ def enabled_app(monkeypatch):
 def test_enabled_status_endpoint(monkeypatch):
     monkeypatch.setattr(auth_routes_module, "get_settings", lambda: FakeSettings())
     with _client() as client:
-        response = client.get("/auth/status")
+        response = client.get("/api/auth/status")
     assert response.json() == {"enabled": True}
 
 
@@ -167,7 +167,7 @@ def test_enabled_full_magic_link_flow(enabled_app):
 
     # 1. Request a magic link — development mode returns the link directly.
     response = client.post(
-        "/auth/magic-link", json={"email": "researcher@example.org"}
+        "/api/auth/magic-link", json={"email": "researcher@example.org"}
     )
     assert response.status_code == 200
     body = response.json()
@@ -175,28 +175,28 @@ def test_enabled_full_magic_link_flow(enabled_app):
     token = body["dev_login_link"].split("token=", 1)[1]
 
     # 2. Verify the link — single use; a session token is issued.
-    response = client.post("/auth/verify", json={"token": token})
+    response = client.post("/api/auth/verify", json={"token": token})
     assert response.status_code == 200
     session = response.json()
     assert session["user"]["email"] == "researcher@example.org"
     assert session["token"]
 
     # Replay is rejected.
-    response = client.post("/auth/verify", json={"token": token})
+    response = client.post("/api/auth/verify", json={"token": token})
     assert response.status_code == 401
 
     # 3. /auth/me with the session token.
     bearer = {"Authorization": f"Bearer {session['token']}"}
-    response = client.get("/auth/me", headers=bearer)
+    response = client.get("/api/auth/me", headers=bearer)
     assert response.status_code == 200
     assert response.json()["email"] == "researcher@example.org"
 
     # Without credentials it is 401.
-    response = client.get("/auth/me")
+    response = client.get("/api/auth/me")
     assert response.status_code == 401
 
     # 4. Logout revokes the session.
-    response = client.post("/auth/logout", headers=bearer)
+    response = client.post("/api/auth/logout", headers=bearer)
     assert response.status_code == 204
-    response = client.get("/auth/me", headers=bearer)
+    response = client.get("/api/auth/me", headers=bearer)
     assert response.status_code == 401

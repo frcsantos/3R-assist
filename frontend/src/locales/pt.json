@@ -1,4 +1,8 @@
 {
+  "vocabulary": {
+    "loadError": "Algumas listas de opções não foram carregadas; as escolhas exibidas podem estar incompletas.",
+    "retry": "Tentar novamente"
+  },
   "nav": {
     "analyze": "Analisar",
     "explore": "Explorar",

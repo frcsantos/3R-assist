@@ -15,18 +15,9 @@ export default defineConfig({
       // Allow importing shared markdown from ../docs (e.g. glossary_*.md)
       allow: [rootDir, repoRoot],
     },
+    // Also used by `vite preview`. All backend routes live under /api.
     proxy: {
-      '/analyze': 'http://localhost:8000',
-      '/search': 'http://localhost:8000',
-      '/admin': 'http://localhost:8000',
-      '/health': 'http://localhost:8000',
-      '/pubmed': 'http://localhost:8000',
-      '/methods': 'http://localhost:8000',
-      '/documents': 'http://localhost:8000',
-      '/vocabularies': 'http://localhost:8000',
-      // Barra final: '/auth' sozinho é uma página do frontend.
-      '/auth/': 'http://localhost:8000',
-      '/feedback': 'http://localhost:8000',
+      '/api': 'http://localhost:8000',
     },
   },
 })

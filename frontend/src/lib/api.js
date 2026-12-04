@@ -1,5 +1,8 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
-const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
+// VITE_API_BASE_URL is the API server origin. Leave it unset to use the page's own
+// origin (the Vite proxy in dev and preview). Every endpoint lives under /api.
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+export const API_BASE = `${API_ORIGIN}/api`
+export const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
 function formatErrorDetail(detail) {
   if (detail == null) {
@@ -94,6 +97,13 @@ export async function apiFetch(path, options = {}) {
     }
     const error = new Error(message)
     if (code) error.code = code
+    error.status = response.status
+    throw error
+  }
+  // A routing mistake can answer 200 with the SPA's HTML; name it clearly.
+  if (!response.headers.get('content-type')?.includes('json')) {
+    const error = new Error(`API returned a non-JSON response for ${path}`)
+    error.code = 'NOT_JSON'
     error.status = response.status
     throw error
   }

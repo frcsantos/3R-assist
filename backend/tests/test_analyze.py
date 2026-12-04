@@ -24,7 +24,7 @@ def test_analyze_returns_parameters():
     app.dependency_overrides[get_retrieval_service] = lambda: _EmptyRetrieval()
     client = TestClient(app)
 
-    response = client.post("/analyze", json={"protocol_text": SAMPLE_TEXT, "lang": "en"})
+    response = client.post("/api/analyze", json={"protocol_text": SAMPLE_TEXT, "lang": "en"})
 
     assert response.status_code == 200
     data = response.json()
@@ -43,7 +43,7 @@ def test_analyze_rejects_short_text():
     app.dependency_overrides[get_retrieval_service] = lambda: _EmptyRetrieval()
     client = TestClient(app)
 
-    response = client.post("/analyze", json={"protocol_text": "too short"})
+    response = client.post("/api/analyze", json={"protocol_text": "too short"})
 
     assert response.status_code == 422
 
@@ -57,7 +57,7 @@ def test_analyze_extraction_failed_envelope():
     client = TestClient(app)
 
     response = client.post(
-        "/analyze",
+        "/api/analyze",
         json={
             "protocol_text": "x" * 25,
             "lang": "en",
