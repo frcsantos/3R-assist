@@ -1047,7 +1047,7 @@ def _raw_experiments_from_payload(
         ]
         if not experiments:
             return ExtractionError(
-                message=f"AI model call returned an invalid response: {excerpt or ''}".rstrip(),
+                message="The text appears to describe animal research, but no structured experiment protocol could be identified that matches available methods.",
                 reason="no_valid_experiment_items",
                 raw_response=excerpt,
             )
