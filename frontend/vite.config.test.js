@@ -22,6 +22,10 @@ export default defineConfig({
       '/pubmed': 'http://localhost:8001',
       '/methods': 'http://localhost:8001',
       '/documents': 'http://localhost:8001',
+      '/vocabularies': 'http://localhost:8001',
+      // Barra final: '/auth' sozinho é uma página do frontend.
+      '/auth/': 'http://localhost:8001',
+      '/feedback': 'http://localhost:8001',
     },
   },
 })
