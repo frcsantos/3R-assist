@@ -62,7 +62,7 @@ export default function TopNav() {
             to="/"
             className="relative font-nav-logo text-[24px] font-medium leading-none text-primary"
           >
-            Assist<span className="text-on-surface-variant">3R</span>
+            Assist<span className="text-on-surface-variant">3R</span>.
             <span className="pointer-events-none absolute -right-7 -top-2 text-[10px] font-medium uppercase leading-none tracking-wider text-on-surface-variant">
               Beta
             </span>
