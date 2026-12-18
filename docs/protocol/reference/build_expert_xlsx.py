@@ -1,8 +1,9 @@
-"""Build expert-facing Excel templates with encoded options (dropdown validation) for the main and second-expert packages.
+"""Build the expert-facing Excel template with encoded options (dropdown validation).
 
-Sheets: Extraction (one row per case; first three columns locked), Lists (controlled vocabularies), Instrucoes (short pt-BR guide).
-Routes and test systems are split into numbered columns because Excel dropdowns hold one value per cell.
+Sheets: Instrucoes, Extraction (the 30 cases), Duplicados (the 10 cases repeated for independent double coding, each marked with its original),
+Lists (controlled vocabularies). Routes and test systems are split into numbered columns because Excel dropdowns hold one value per cell.
 Every list contains NOT_STATED so the unknown convention can be used inside the dropdowns.
+A duplicate must not go to the person who received the original: send that person only the Extraction tab, and the other person only the Duplicados tab.
 """
 import csv
 import os
@@ -32,6 +33,7 @@ COLS = [
     ('case_id', 'locked', 9, 'Identificador do caso (não alterar).'),
     ('source_file', 'locked', 13, 'Arquivo do artigo na pasta sources/ (não alterar).'),
     ('procedure_to_extract', 'locked', 48, 'Qual procedimento extrair. Extraia somente este (não alterar).'),
+    ('domain_area', 'locked', 24, 'Área do caso, apenas para alocação de especialistas (não alterar).'),
     ('expert_id', 'text', 11, 'Seu identificador (o mesmo em todas as linhas).'),
     ('minutes_spent', 'minutes', 10, 'Minutos do primeiro clique até a linha completa (número).'),
     ('study_type', 'text', 26, 'Nome curto do estudo ou modelo.'),
@@ -39,14 +41,10 @@ COLS = [
     ('species', ('list', 'species'), 16, 'Espécie dos animais do procedimento. NOT_STATED se o texto não informa.'),
     ('strain_or_line', 'text', 18, 'Linhagem, cepa ou linha transgênica. NOT_STATED se não informada.'),
     ('sex', ('list', 'sex'), 11, 'male, female, both ou NOT_STATED.'),
-    ('age_or_weight', 'text', 20, 'Idade e/ou peso na entrada, com unidade. NOT_STATED se não informado.'),
     ('animal_counts_total', 'count', 12, 'Número inteiro de animais do procedimento, ou NOT_STATED.'),
-    ('animal_counts_per_group', 'text', 14, 'Animais por grupo (número ou n1/n2/n3) ou NOT_STATED.'),
     ('route_1', ('list', 'route'), 15, 'Via principal do procedimento (anestesia/sedação/eutanásia não contam).'),
     ('route_2', ('list', 'route'), 15, 'Segunda via, se houver.'),
     ('route_3', ('list', 'route'), 15, 'Terceira via, se houver.'),
-    ('dose_and_frequency', 'text', 30, 'Substância(s), dose(s) com unidade e frequência. NOT_STATED se não informado.'),
-    ('duration_and_timepoints', 'text', 28, 'Duração do tratamento e momentos de avaliação. NOT_STATED se não informado.'),
     ('test_system_1', ('list', 'test_system'), 13, 'Sistema de teste principal do procedimento.'),
     ('test_system_2', ('list', 'test_system'), 13, 'Segundo sistema de teste, se houver.'),
     ('application', ('list', 'application'), 22, 'Finalidade do estudo.'),
@@ -57,8 +55,11 @@ COLS = [
     ('referenced_fields', 'text', 24, 'Campos que o texto apenas REMETE a outro trabalho ("como descrito anteriormente").'),
     ('ask_for_clarification', ('list', 'yes_no'), 14, 'yes se faltar informação que impeça descrever o procedimento para buscar métodos alternativos.'),
     ('clarification_questions', 'text', 40, 'Se yes: até 3 perguntas objetivas ao autor.'),
-    ('expert_notes', 'text', 44, 'Observações; até 2 trechos literais (via, dose, n) entre aspas.'),
+    ('expert_notes', 'text', 44, 'Observações; até 2 trechos literais (via, número de animais) entre aspas.'),
 ]
+# Duplicados tab: same columns plus a locked marker right after case_id
+MARK = ('marcacao_duplicata', 'locked', 36, 'Este caso é CÓPIA de outro caso da aba Extraction. Não enviar à mesma pessoa que recebeu o original.')
+COLS_DUP = [COLS[0], MARK] + COLS[1:]
 
 INSTR = [
     'Extração de referência: instruções rápidas (versão completa em LEIA-ME_instrucoes_especialista.md)',
@@ -73,64 +74,42 @@ INSTR = [
     '   NOT_STATED = o texto não informa. INFERRED = deduzido do texto (explique em expert_notes). REFERENCED = o texto remete a outro trabalho.',
     '8. ask_for_clarification = yes quando faltar informação que impeça descrever o procedimento para buscar métodos alternativos.',
     '9. Cronometre cada caso e registre minutes_spent.',
-    '10. As três primeiras colunas são protegidas (Revisão > Desproteger planilha, sem senha, se precisar editar).',
+    '10. As colunas cinza são protegidas (Revisão > Desproteger planilha, sem senha, se precisar editar).',
     '11. Salve como extraction_<expert_id>.xlsx e devolva à equipe.',
 ]
 
 thin = Side(style='thin', color='BBBBBB')
 BORDER = Border(left=thin, right=thin, top=thin, bottom=thin)
+HEAD = PatternFill('solid', fgColor='1F4E78')
+LOCK = PatternFill('solid', fgColor='E7E6E6')
+MARKFILL = PatternFill('solid', fgColor='FCE4D6')
 
 
-def build(src_csv, out_xlsx):
-    rows = list(csv.DictReader(open(src_csv, encoding='utf-8-sig')))
-    rows.sort(key=lambda r: r['case_id'])
-    wb = Workbook()
-    ws = wb.active
-    ws.title = 'Extraction'
-    lst = wb.create_sheet('Lists')
-    ins = wb.create_sheet('Instrucoes')
-
-    # Lists sheet
-    ranges = {}
-    for ci, (name, vals) in enumerate(LISTS.items(), 1):
-        lst.cell(row=1, column=ci, value=name).font = Font(bold=True)
-        for ri, v in enumerate(vals, 2):
-            lst.cell(row=ri, column=ci, value=v)
-        col = get_column_letter(ci)
-        ranges[name] = "=Lists!$%s$2:$%s$%d" % (col, col, len(vals) + 1)
-        lst.column_dimensions[col].width = 30
-
-    # Header
-    head_fill = PatternFill('solid', fgColor='1F4E78')
-    lock_fill = PatternFill('solid', fgColor='E7E6E6')
-    for ci, (name, kind, width, note) in enumerate(COLS, 1):
+def fill(ws, cols, rows, ranges):
+    """Header, rows, validations and protection for one extraction sheet."""
+    for ci, (name, kind, width, note) in enumerate(cols, 1):
         c = ws.cell(row=1, column=ci, value=name + (' \u25BE' if isinstance(kind, tuple) else ''))
         c.font = Font(bold=True, color='FFFFFF')
-        c.fill = head_fill
+        c.fill = HEAD
         c.alignment = Alignment(wrap_text=True, vertical='center')
         c.comment = Comment(note, 'Estudo')
         ws.column_dimensions[get_column_letter(ci)].width = width
     ws.row_dimensions[1].height = 34
-    ws.freeze_panes = 'D2'
-
-    # Data rows
-    n = len(rows)
-    last = n + 1
+    ws.freeze_panes = 'E2' if cols is COLS_DUP else 'D2'
+    last = len(rows) + 1
     for ri, r in enumerate(rows, 2):
-        for ci, (name, kind, width, note) in enumerate(COLS, 1):
+        for ci, (name, kind, width, note) in enumerate(cols, 1):
             c = ws.cell(row=ri, column=ci)
             c.border = BORDER
             c.alignment = Alignment(wrap_text=True, vertical='top')
             if kind == 'locked':
                 c.value = r[name]
-                c.fill = lock_fill
+                c.fill = MARKFILL if name == 'marcacao_duplicata' else LOCK
                 c.protection = Protection(locked=True)
             else:
                 c.protection = Protection(locked=False)
         ws.row_dimensions[ri].height = 48
-
-    # Validations
-    for ci, (name, kind, width, note) in enumerate(COLS, 1):
+    for ci, (name, kind, width, note) in enumerate(cols, 1):
         col = get_column_letter(ci)
         rng = '%s2:%s%d' % (col, col, last)
         if isinstance(kind, tuple):
@@ -151,27 +130,60 @@ def build(src_csv, out_xlsx):
             continue
         ws.add_data_validation(dv)
         dv.add(rng)
-
     ws.protection.sheet = True
     ws.protection.formatColumns = False
     ws.protection.formatRows = False
     ws.protection.formatCells = False
     ws.protection.autoFilter = False
     ws.protection.sort = False
-    ws.auto_filter.ref = 'A1:%s%d' % (get_column_letter(len(COLS)), last)
+    ws.auto_filter.ref = 'A1:%s%d' % (get_column_letter(len(cols)), last)
+
+
+def build(src_csv, out_xlsx, dup_rows=None):
+    rows = list(csv.DictReader(open(src_csv, encoding='utf-8-sig')))
+    rows.sort(key=lambda r: r['case_id'])
+    wb = Workbook()
+    ins = wb.active
+    ins.title = 'Instrucoes'
+    ws = wb.create_sheet('Extraction')
+    wd = wb.create_sheet('Duplicados') if dup_rows else None
+    lst = wb.create_sheet('Lists')
+
+    ranges = {}
+    for ci, (name, vals) in enumerate(LISTS.items(), 1):
+        lst.cell(row=1, column=ci, value=name).font = Font(bold=True)
+        for ri, v in enumerate(vals, 2):
+            lst.cell(row=ri, column=ci, value=v)
+        col = get_column_letter(ci)
+        ranges[name] = "=Lists!$%s$2:$%s$%d" % (col, col, len(vals) + 1)
+        lst.column_dimensions[col].width = 30
+
+    fill(ws, COLS, rows, ranges)
+    if wd is not None:
+        drows = sorted(dup_rows, key=lambda r: r['case_id'])
+        fill(wd, COLS_DUP, drows, ranges)
 
     for i, line in enumerate(INSTR, 1):
         c = ins.cell(row=i, column=1, value=line)
         if i == 1:
             c.font = Font(bold=True, size=12)
     ins.column_dimensions['A'].width = 150
-    wb.move_sheet('Instrucoes', offset=-2)  # Instrucoes first
     wb.active = wb.sheetnames.index('Extraction')
     wb.save(out_xlsx)
-    return n
+    return len(rows), (len(dup_rows) if dup_rows else 0)
+
+
+def duplicate_rows():
+    key = list(csv.DictReader(open(R + r'\reference_case_key.csv', encoding='utf-8-sig')))
+    out = []
+    for k in key:
+        if k.get('role') == 'duplicate':
+            out.append(dict(case_id=k['case_id'], source_file=k['source_expert_copy'], procedure_to_extract=k['procedure_to_extract'],
+                            domain_area=k['domain_area'],
+                            marcacao_duplicata='DUPLICATA de %s (par %s): nao enviar a mesma pessoa' % (k['duplicate_of'], k['pair_id'])))
+    return out
 
 
 if __name__ == '__main__':
-    n1 = build(R + r'\expert_package\extraction_template.csv', R + r'\expert_package\extraction_template.xlsx')
-    n2 = build(R + r'\expert_package_second\extraction_template.csv', R + r'\expert_package_second\extraction_template.xlsx')
-    print('main rows', n1, '| second rows', n2)
+    n, nd = build(R + r'\expert_package\extraction_template.csv', R + r'\expert_package\extraction_template.xlsx', duplicate_rows())
+    print('Extraction rows', n, '| Duplicados rows', nd)

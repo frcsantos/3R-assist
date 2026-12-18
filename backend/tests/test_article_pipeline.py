@@ -71,7 +71,7 @@ def test_pass1_chunks_respect_budget():
 
 
 def test_verify_evidence_on_extraction():
-    from app.models.protocol import RawExtraction
+    from app.models.protocol import ExtractedEndpoint, ExtractedSubstance, ExposureDetails, RawExtraction
     from app.services.extraction import verify_evidence
 
     src = "Male Wistar rats  received 10 mg/kg i.p.\ndaily for 14 days."
@@ -82,11 +82,18 @@ def test_verify_evidence_on_extraction():
         guideline_ref="TG 420",
         guideline_ref_evidence="OECD guideline fabricated by the model entirely",
         regulatory=True,
+        endpoints=[ExtractedEndpoint(label="Dose", evidence="received 10 mg/kg")],
+        substances=[ExtractedSubstance(name="invented", evidence="a fabricated substance")],
+        exposure=ExposureDetails(dose_levels=["10 mg/kg"], frequency="daily"),
+        exposure_evidence="10 mg/kg i.p. daily for 14 days",
     )
     checks = verify_evidence(raw, src)
     assert checks["species"].status == "verified"
     assert checks["guideline_ref"].status == "unverified"
     assert checks["regulatory"].status == "no_evidence"
+    assert checks["endpoints.0"].status == "verified"
+    assert checks["substances.0"].status == "unverified"
+    assert checks["exposure"].status == "verified"
 
 
 def _blank_pdf(pages: int) -> bytes:

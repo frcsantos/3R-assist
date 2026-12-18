@@ -184,10 +184,37 @@ class AnimalCounts(BaseModel):
     per_group: int | None = None
 
 
+class ExtractedEndpoint(BaseModel):
+    slug: str | None = None
+    label: str
+    role: Literal["primary", "secondary", "unspecified"] = "unspecified"
+    evidence: str | None = None
+
+    @field_validator("slug", mode="before")
+    @classmethod
+    def _coerce_slug(cls, value):
+        return coerce_endpoint(value)
+
+
+class ExtractedSubstance(BaseModel):
+    name: str
+    role: Literal["test", "control", "other", "unknown"] = "unknown"
+    evidence: str | None = None
+
+
+class ExposureDetails(BaseModel):
+    dose_levels: list[str] | None = None
+    dose_units: str | None = None
+    frequency: str | None = None
+    duration: str | None = None
+    timing: str | None = None
+    conditions: str | None = None
+
+
 class RawExtraction(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    study_type: str
+    study_type: str = ""
     route: list[Route] | None = None
     route_evidence: str | None = None
     route_confidence: ConfidenceLevel | None = None
@@ -210,6 +237,11 @@ class RawExtraction(BaseModel):
     endpoint: str | None = None
     endpoint_evidence: str | None = None
     endpoint_confidence: ConfidenceLevel | None = None
+    endpoints: list[ExtractedEndpoint] = Field(default_factory=list)
+    substances: list[ExtractedSubstance] = Field(default_factory=list)
+    exposure: ExposureDetails | None = None
+    exposure_evidence: str | None = None
+    missing_or_ambiguous: list[str] = Field(default_factory=list)
     # How the protocol tests: in_vivo, ex_vivo, in_vitro, in_chemico, in_silico, in_data.
     test_system: list[TestSystem] | None = None
     test_system_evidence: str | None = None
@@ -219,6 +251,11 @@ class RawExtraction(BaseModel):
     guideline_ref_evidence: str | None = None
     guideline_ref_confidence: ConfidenceLevel | None = None
     notes: str | None = None
+
+    @field_validator("study_type", mode="before")
+    @classmethod
+    def _coerce_study_type(cls, value):
+        return value if isinstance(value, str) else ""
 
     @field_validator("endpoint", mode="before")
     @classmethod

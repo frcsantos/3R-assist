@@ -92,7 +92,7 @@ def xml_to_text(path):
 os.makedirs(PKG + r'\sources', exist_ok=True)
 key = []
 tmpl = []
-FIELDS = ['study_type', 'procedure_text', 'species', 'strain_or_line', 'sex', 'age_or_weight', 'animal_counts_total', 'animal_counts_per_group', 'route', 'dose_and_frequency', 'duration_and_timepoints', 'test_system', 'application', 'endpoints', 'regulatory_or_guideline_reference', 'unknown_or_not_stated_items', 'ask_for_clarification_yes_no', 'clarification_questions']
+FIELDS = ['study_type', 'procedure_text', 'species', 'strain_or_line', 'sex', 'animal_counts_total', 'route', 'test_system', 'application', 'endpoints', 'regulatory_or_guideline_reference', 'unknown_or_not_stated_items', 'ask_for_clarification_yes_no', 'clarification_questions']
 for n, r in enumerate(order, 1):
     cid = 'RC%02d' % n
     src = find_source(r)

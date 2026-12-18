@@ -16,6 +16,7 @@ from app.models.protocol import (
     Route,
     Species,
     coerce_application,
+    coerce_endpoint,
     coerce_route_list,
     normalize_endpoint_slug,
 )
@@ -168,7 +169,7 @@ class LLMAdapter(ABC):
 
 
 def _has_extractable_content(raw: RawExtraction) -> bool:
-    return bool(raw.study_type.strip()) or bool(raw.procedure_text)
+    return bool(raw.study_type.strip()) or bool(raw.procedure_text) or bool(raw.endpoint)
 
 
 class StubLLMAdapter(LLMAdapter):
@@ -961,7 +962,7 @@ def _promote_primary_endpoint(payload: dict) -> None:
     entries = payload.get("endpoints")
     if not isinstance(entries, list):
         return
-    valid = [e for e in entries if isinstance(e, dict) and isinstance(e.get("slug"), str) and e["slug"]]
+    valid = [e for e in entries if isinstance(e, dict) and coerce_endpoint(e.get("slug"))]
     chosen = next((e for e in valid if e.get("role") == "primary"), valid[0] if valid else None)
     if chosen:
         payload["endpoint"] = chosen["slug"]
@@ -988,8 +989,6 @@ def _raw_from_experiment_item(item: object) -> RawExtraction | None:
         legacy_endpoint = item.get("endpoint_category") if isinstance(item, dict) else None
         if isinstance(legacy_endpoint, str) and legacy_endpoint:
             payload["study_type"] = legacy_endpoint.replace("_", " ")
-        else:
-            return None
 
     for k, v in payload.items():
         if v == "null":

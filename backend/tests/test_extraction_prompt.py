@@ -1,7 +1,7 @@
 import json
 
 from app.adapters.llm import ExtractionError, _raw_experiments_from_payload
-from app.services.extraction import enrich_raw_experiments
+from app.services.extraction import build_analyze_response, enrich_raw_experiments
 
 
 def test_experiments_payload_parses_multi_experiment_response():
@@ -268,6 +268,59 @@ def test_promote_primary_endpoint_sets_singular_endpoint():
     _promote_primary_endpoint(payload)
     assert payload["endpoint"] == "a"
     assert payload["endpoint_evidence"] == "qa"
+
+
+def test_p2_fields_survive_parsing_and_api_serialization():
+    payload = {"experiments": [{
+        "study_type": "Repeated exposure study",
+        "procedure_text": "Rats received two compounds daily.",
+        "endpoints": [
+            {"slug": "acute-toxicity", "label": "Mortality", "role": "primary", "evidence": "Mortality was measured"},
+            {"slug": None, "label": "Body weight", "role": "secondary", "evidence": "Body weight was measured"},
+        ],
+        "substances": [
+            {"name": "compound A", "role": "test", "evidence": "compound A was administered"},
+            {"name": "compound B", "role": "control", "evidence": "compound B was administered"},
+        ],
+        "exposure": {
+            "dose_levels": ["5 mg/kg", "10 mg/kg"], "dose_units": "mg/kg",
+            "frequency": "daily", "duration": "14 days", "timing": None,
+            "conditions": "oral gavage",
+        },
+        "exposure_evidence": "5 mg/kg daily for 14 days",
+        "missing_or_ambiguous": ["animal_counts.total"],
+    }]}
+
+    parsed = _raw_experiments_from_payload(payload)
+    assert not isinstance(parsed, ExtractionError)
+    response = build_analyze_response(enrich_raw_experiments(parsed)).model_dump()
+    raw = response["experiments"][0]["raw"]
+    assert [endpoint["label"] for endpoint in raw["endpoints"]] == ["Mortality", "Body weight"]
+    assert raw["endpoint"] == "acute-systemic-toxicity"
+    assert [substance["role"] for substance in raw["substances"]] == ["test", "control"]
+    assert raw["exposure"]["dose_levels"] == ["5 mg/kg", "10 mg/kg"]
+    assert raw["missing_or_ambiguous"] == ["animal_counts.total"]
+
+
+def test_null_study_type_does_not_discard_described_procedure():
+    parsed = _raw_experiments_from_payload({"experiments": [{
+        "study_type": None,
+        "procedure_text": "Rats received the test substance orally.",
+        "endpoints": [{"slug": None, "label": "observed effect", "role": "unspecified", "evidence": None}],
+    }]})
+    assert not isinstance(parsed, ExtractionError)
+    assert parsed[0].study_type == ""
+    assert parsed[0].endpoints[0].label == "observed effect"
+
+
+def test_endpoint_without_narrative_still_survives_parsing():
+    parsed = _raw_experiments_from_payload({"experiments": [{
+        "study_type": None,
+        "procedure_text": None,
+        "endpoints": [{"slug": "acute-toxicity", "label": "Mortality", "role": "primary", "evidence": "mortality"}],
+    }]})
+    assert not isinstance(parsed, ExtractionError)
+    assert parsed[0].endpoint == "acute-systemic-toxicity"
 
 
 def test_parse_json_payload_repairs_truncated_unterminated_string():

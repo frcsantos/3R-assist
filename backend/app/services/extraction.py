@@ -53,6 +53,17 @@ def verify_evidence(raw: RawExtraction, source_text: str) -> dict[str, EvidenceC
     """Local check (no LLM call) that each evidence quote really occurs in the source."""
     source = _norm(source_text)
     checks: dict[str, EvidenceCheck] = {}
+
+    def check_quote(name: str, evidence: str | None) -> None:
+        if not evidence:
+            checks[name] = EvidenceCheck(status="no_evidence")
+            return
+        result = article_pipeline.verify(
+            {"value": None, "evidence": _norm(evidence), "status": "found"}, source
+        )
+        status = "unverified" if result["status"] == "unverified" else "verified"
+        checks[name] = EvidenceCheck(status=status, score=result.get("evidence_score"))
+
     for name in _EVIDENCE_FIELDS:
         value = getattr(raw, name)
         evidence = getattr(raw, f"{name}_evidence")
@@ -61,20 +72,22 @@ def verify_evidence(raw: RawExtraction, source_text: str) -> dict[str, EvidenceC
         if not evidence:
             if name == "application":
                 continue  # coded from a vocabulary; the prompt leaves its evidence null
-            checks[name] = EvidenceCheck(status="no_evidence")
+            check_quote(name, evidence)
             continue
-        result = article_pipeline.verify(
-            {"value": None, "evidence": _norm(evidence), "status": "found"}, source
-        )
-        status = "unverified" if result["status"] == "unverified" else "verified"
-        if status == "verified" and name == "animal_counts":
+        check_quote(name, evidence)
+        if checks[name].status == "verified" and name == "animal_counts":
             counts = value.model_dump(exclude_none=True)
             if not all(
                 article_pipeline.value_in_evidence(n, evidence)
                 for n in counts.values()
             ):
-                status = "value_not_in_evidence"
-        checks[name] = EvidenceCheck(status=status, score=result.get("evidence_score"))
+                checks[name].status = "value_not_in_evidence"
+    for index, endpoint in enumerate(raw.endpoints):
+        check_quote(f"endpoints.{index}", endpoint.evidence)
+    for index, substance in enumerate(raw.substances):
+        check_quote(f"substances.{index}", substance.evidence)
+    if raw.exposure is not None and any(value is not None for value in raw.exposure.model_dump().values()):
+        check_quote("exposure", raw.exposure_evidence)
     return checks
 
 
