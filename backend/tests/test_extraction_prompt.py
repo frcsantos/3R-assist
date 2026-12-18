@@ -61,8 +61,8 @@ def test_invalid_experiment_items_include_raw_response():
     )
     assert isinstance(result, ExtractionError)
     assert result.reason == "no_valid_experiment_items"
-    assert result.message.startswith("AI model call returned an invalid response:")
-    assert "route" in result.message
+    # The user-facing message is friendly; the model output stays in raw_response.
+    assert "no structured experiment protocol could be identified" in result.message
     assert "route" in (result.raw_response or "")
 
 
@@ -255,8 +255,14 @@ def test_build_extraction_prompt_injects_protocol_text():
     assert "{application_values}" not in prompt and "{endpoint_values}" not in prompt
 
 
-def test_promote_primary_endpoint_sets_singular_endpoint():
+def test_promote_primary_endpoint_sets_singular_endpoint(monkeypatch):
     from app.adapters.llm import _promote_primary_endpoint
+
+    # Independent of whether the endpoint table was loaded by an earlier test (app startup).
+    monkeypatch.setattr(
+        "app.adapters.llm.coerce_endpoint",
+        lambda value: value if isinstance(value, str) and value else None,
+    )
 
     payload = {
         "endpoints": [
