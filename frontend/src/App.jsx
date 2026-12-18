@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import TopNav from './components/TopNav'
 import VocabularyWarning from './components/VocabularyWarning'
 import { analyzeProtocol } from './lib/analyze'
@@ -13,9 +13,16 @@ import LiteratureSearchPage from './pages/LiteratureSearchPage'
 import LoginPage from './pages/LoginPage'
 import PubMedResultsPage from './pages/PubMedResultsPage'
 import ResultsPage from './pages/ResultsPage'
+import ReviewerDemoPage from './pages/ReviewerDemoPage'
 import { loadVocabularies } from './lib/vocabularies'
 
 export default function App() {
+  const { pathname } = useLocation()
+  if (pathname === '/reviewer-demo') return <ReviewerDemoPage />
+  return <MainApp />
+}
+
+function MainApp() {
   // Setting the result also re-renders once the vocabularies from the database arrive.
   const [vocabularies, setVocabularies] = useState({ failed: [], loading: true })
   const fetchVocabularies = useCallback(() => {

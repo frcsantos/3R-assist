@@ -12,6 +12,7 @@ const routes = [
   { key: 'literature', to: '/literature-search' },
   { key: 'glossary', to: '/glossary' },
   { key: 'about', to: '/about' },
+  { key: 'validation', to: '/reviewer-demo', label: 'Validação', bold: true },
 ]
 
 function ContactIcon() {
@@ -75,11 +76,11 @@ export default function TopNav() {
                 end={route.to === '/'}
                 className={({ isActive }) =>
                   isActive
-                    ? 'relative font-nav-link text-nav-link font-medium text-primary after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:bg-primary'
-                    : 'font-nav-link text-nav-link text-on-secondary-container transition-colors hover:text-primary'
+                    ? `relative font-nav-link text-nav-link ${route.bold ? 'font-bold' : 'font-medium'} text-primary after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:bg-primary`
+                    : `font-nav-link text-nav-link text-on-secondary-container transition-colors hover:text-primary${route.bold ? ' font-bold' : ''}`
                 }
               >
-                {t(`nav.${route.key}`)}
+                {route.label ?? t(`nav.${route.key}`)}
               </NavLink>
             ))}
           </nav>

@@ -10,6 +10,7 @@ from app.repositories.admin import AdminRepository
 from app.repositories.documents import DocumentRepository
 from app.repositories.feedback import FeedbackRepository
 from app.repositories.methods import MethodRepository
+from app.repositories.reviewer import ReviewerRepository
 from app.repositories.users import UserRepository
 from app.services.auth import AuthError, AuthService
 from app.services.extraction import ExtractionService
@@ -54,6 +55,10 @@ def get_admin_repository() -> AdminRepository:
 
 def get_feedback_repository() -> FeedbackRepository:
     return FeedbackRepository()
+
+
+def get_reviewer_repository() -> ReviewerRepository:
+    return ReviewerRepository()
 
 
 def get_user_repository() -> UserRepository:

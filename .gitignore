@@ -33,3 +33,6 @@ docs/**/*.pdf
 docs/protocol/Tabelas*.xlsx
 docs/protocol/**/Tabelas*.xlsx
 
+
+# Reviewer page article copies (PDFs are linked, not committed; see make_reviewer_cases.py)
+frontend/public/reviewer-cases/*.pdf

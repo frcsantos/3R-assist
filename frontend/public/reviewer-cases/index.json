@@ -1,0 +1,302 @@
+[
+ {
+  "case_id": "RC01",
+  "source_file": "RC01.pdf",
+  "procedure_to_extract": "The hepatocyte-specific Kctd17 knockdown experiment in mice fed a MASH-inducing diet.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1wH4M4NMmTDnULdCWbww7dmYWIF29vC0V/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC02",
+  "source_file": "RC02.pdf",
+  "procedure_to_extract": "The zebrafish thrombosis model with Ligusticum chuanxiong powder treatment.",
+  "domain_area": "Pharmacology and drug delivery",
+  "pdf_url": "https://drive.google.com/file/d/1skjtxw84p27Z9nxTDUuoffUo4MhRH_Aq/preview"
+ },
+ {
+  "case_id": "RC03",
+  "source_file": "RC03.pdf",
+  "procedure_to_extract": "The nude-mouse subcutaneous xenograft experiment with SNHG16-knockdown hepatocellular carcinoma cells.",
+  "domain_area": "Oncology",
+  "pdf_url": "https://drive.google.com/file/d/1UlaO0sYSfVOB_tiXzYk1-mwT_S3Lww2z/preview"
+ },
+ {
+  "case_id": "RC04",
+  "source_file": "RC04.txt",
+  "procedure_to_extract": "The 10-day broad-spectrum antibiotic treatment in young and older mice with gut microbiota follow-up.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1fhhkgwwL_M-cll6xskqls_fZK6EERx-T/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC05",
+  "source_file": "RC05.txt",
+  "procedure_to_extract": "The oxazolone-induced contact hypersensitivity model in C57BL/6 mice treated with melittin nanoparticles.",
+  "domain_area": "Immunology, infection and vaccines",
+  "pdf_url": "https://drive.google.com/file/d/11GeVTQVQsi6UKsADLmkFCORD6H6huXIX/preview"
+ },
+ {
+  "case_id": "RC06",
+  "source_file": "RC06.txt",
+  "procedure_to_extract": "The hindlimb-unloading osteoporosis model in mice.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1xDAILreUJ9x8_oZh3Z-pJ80M1no5QfRG/preview"
+ },
+ {
+  "case_id": "RC07",
+  "source_file": "RC07.txt",
+  "procedure_to_extract": "The intraperitoneal injection of cannabidiol or THC in male rats with tissue distribution measurement.",
+  "domain_area": "Pharmacology and drug delivery",
+  "pdf_url": "https://drive.google.com/file/d/1Twxz7QLl2M9Ooes_PCHCqPysKnFFXZBA/preview"
+ },
+ {
+  "case_id": "RC08",
+  "source_file": "RC08.txt",
+  "procedure_to_extract": "The kidney progenitor Vegfc overexpression (Six2Cre;Vegfc) mouse model and its phenotyping.",
+  "domain_area": "Cardiovascular, respiratory and renal",
+  "pdf_url": "https://drive.google.com/file/d/1Y9FgYGMNaoMn7z7MnEiIg6r-WdYAd39o/preview"
+ },
+ {
+  "case_id": "RC09",
+  "source_file": "RC09.pdf",
+  "procedure_to_extract": "The doxorubicin-induced heart failure model in rats treated with acetylcholine receptor agonists.",
+  "domain_area": "Cardiovascular, respiratory and renal",
+  "pdf_url": "https://drive.google.com/file/d/1KFxU_82s3nBrDv_8Sug7U0nQgOuKQ9L_/preview"
+ },
+ {
+  "case_id": "RC10",
+  "source_file": "RC10.pdf",
+  "procedure_to_extract": "The intracardiac injection of radiolabelled cancer cells in mice followed by PET imaging.",
+  "domain_area": "Pharmacology and drug delivery",
+  "pdf_url": "https://drive.google.com/file/d/16E0hr5OwNH2dUbt0ESTMYiDQV94Wf4Pi/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC11",
+  "source_file": "RC11.pdf",
+  "procedure_to_extract": "The waterborne nitrate exposure experiment in juvenile turbot.",
+  "domain_area": "Environmental and aquatic toxicology",
+  "pdf_url": "https://drive.google.com/file/d/11ivYrrwWnScc5fxkABjq6wJ8d2aEqt-y/preview"
+ },
+ {
+  "case_id": "RC12",
+  "source_file": "RC12.pdf",
+  "procedure_to_extract": "The LPS-induced systemic inflammation model in mice with ventrolateral periaqueductal gray circuit manipulation.",
+  "domain_area": "Neuroscience and behaviour",
+  "pdf_url": "https://drive.google.com/file/d/1Y5UYalu0byplzctudZU_Y_1P8DuOy6LT/preview"
+ },
+ {
+  "case_id": "RC13",
+  "source_file": "RC13.txt",
+  "procedure_to_extract": "The ocular irritation test (Draize protocol) in New Zealand rabbits with the nanoparticle formulation.",
+  "domain_area": "Skin and eye",
+  "pdf_url": "https://drive.google.com/file/d/1FVxvIdqSwyfP9V-Riip8BFbOkvK1MfF-/preview"
+ },
+ {
+  "case_id": "RC14",
+  "source_file": "RC14.txt",
+  "procedure_to_extract": "The reproductive and developmental toxicity study in Sprague-Dawley rats (F0 and F1 generations).",
+  "domain_area": "Immunology, infection and vaccines",
+  "pdf_url": "https://drive.google.com/file/d/1c3OG0iePg-DiEOfMRZAbNN2F8LtZTOhI/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC15",
+  "source_file": "RC15.txt",
+  "procedure_to_extract": "The primary irritancy / local lymph node assay in female BALB/c mice (ear application for 3 days).",
+  "domain_area": "Toxicology (chemical safety)",
+  "pdf_url": "https://drive.google.com/file/d/1-DoaetEUzo-XMwDNDhplDyibsjM3qdnu/preview"
+ },
+ {
+  "case_id": "RC16",
+  "source_file": "RC16.txt",
+  "procedure_to_extract": "The repeated sodium dodecyl sulfate application to mouse ear skin (detergent-induced dermatitis).",
+  "domain_area": "Skin and eye",
+  "pdf_url": "https://drive.google.com/file/d/1zN6R5bnlJ4i3dEQZT-15YaeKNPEb1TlB/preview"
+ },
+ {
+  "case_id": "RC17",
+  "source_file": "RC17.txt",
+  "procedure_to_extract": "The behavioural testing of mice with brain-specific RagA overexpression.",
+  "domain_area": "Neuroscience and behaviour",
+  "pdf_url": "https://drive.google.com/file/d/1C5ZYtobHODPf8ZY8aSm3tA1XAN3wzVRf/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC18",
+  "source_file": "RC18.pdf",
+  "procedure_to_extract": "The bleomycin-induced pulmonary fibrosis model in mice treated with MSC-derived exosomes.",
+  "domain_area": "Cardiovascular, respiratory and renal",
+  "pdf_url": "https://drive.google.com/file/d/1tROgzoQTeoeTAZIdqvHgzh8JhFuc-5IR/preview"
+ },
+ {
+  "case_id": "RC19",
+  "source_file": "RC19.txt",
+  "procedure_to_extract": "The acute oral toxicity test in Swiss female mice (single oral dose, 14-day observation).",
+  "domain_area": "Toxicology (chemical safety)",
+  "pdf_url": "https://drive.google.com/file/d/1q9sN0BywLxgBxOaM2PrfW1MIOr3jNL6C/preview"
+ },
+ {
+  "case_id": "RC20",
+  "source_file": "RC20.pdf",
+  "procedure_to_extract": "The in vivo TCDD dosing study in E-Rep transgenic reporter mice.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1UCXwbBgyM0Yhit9EcQl6TNiKBnYu96BD/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC21",
+  "source_file": "RC21.txt",
+  "procedure_to_extract": "The cyclophosphamide-induced premature ovarian failure model in rats treated with platelet-rich plasma.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1kmrv_VMwpSML6td7AogC7K5-02DlFCSP/preview"
+ },
+ {
+  "case_id": "RC22",
+  "source_file": "RC22.txt",
+  "procedure_to_extract": "The LPS-induced fever model in rabbits (intravenous LPS, rectal temperature) used to test an antipyretic compound.",
+  "domain_area": "Pharmacology and drug delivery",
+  "pdf_url": "https://drive.google.com/file/d/1VxeeaqUgRhLUiQqrufDM-IaAWTXT0QJy/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC23",
+  "source_file": "RC23.txt",
+  "procedure_to_extract": "The sFlt1 versus control adenovirus injection at gestation day 9 in LDLR-knockout mice, with later atherosclerosis assessment.",
+  "domain_area": "Cardiovascular, respiratory and renal",
+  "pdf_url": "https://drive.google.com/file/d/1mL8MfN9cTy3psBXOEgZCSxhDA_qa2SWP/preview"
+ },
+ {
+  "case_id": "RC24",
+  "source_file": "RC24.pdf",
+  "procedure_to_extract": "The exposure experiment in juvenile hook snout carp to beta-cypermethrin and pyraclostrobin, alone and combined.",
+  "domain_area": "Environmental and aquatic toxicology",
+  "pdf_url": "https://drive.google.com/file/d/10z9m9gDpprVJGiwQ0vBOqNkreMU6mj5-/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC25",
+  "source_file": "RC25.pdf",
+  "procedure_to_extract": "The yohimbine-induced reinstatement of alcohol seeking in rats with intra-amygdala CART antibody microinjection.",
+  "domain_area": "Neuroscience and behaviour",
+  "pdf_url": "https://drive.google.com/file/d/1WVlgc18jA4plxd15JaNE4v26prT-swUv/preview"
+ },
+ {
+  "case_id": "RC26",
+  "source_file": "RC26.pdf",
+  "procedure_to_extract": "The in vivo bone-marrow micronucleus test in Swiss mice treated with the plant extract.",
+  "domain_area": "Toxicology (chemical safety)",
+  "pdf_url": "https://drive.google.com/file/d/1BSZpxvJ7cLf_6UZ-hXdkhdpo9QX678Qs/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC27",
+  "source_file": "RC27.txt",
+  "procedure_to_extract": "The mouse immunization and Japanese encephalitis virus challenge experiment with chimeric Tembusu virus vaccine candidates.",
+  "domain_area": "Immunology, infection and vaccines",
+  "pdf_url": "https://drive.google.com/file/d/13_OpZd4YlZZNoZN5KzLcjRZKSWf6XJo7/preview"
+ },
+ {
+  "case_id": "RC28",
+  "source_file": "RC28.txt",
+  "procedure_to_extract": "The skin irritation test in rats (Draize-type scoring of erythema and edema over 72 h).",
+  "domain_area": "Skin and eye",
+  "pdf_url": "https://drive.google.com/file/d/1PSeLwpLWBO8ukdXbZSdGCrmb2B0Z1-1a/preview"
+ },
+ {
+  "case_id": "RC29",
+  "source_file": "RC29.pdf",
+  "procedure_to_extract": "Whole-organ imaging and immunofluorescence analysis of prostate cancer and its metastases in the RapidCaP mouse model.",
+  "domain_area": "Oncology",
+  "pdf_url": "https://drive.google.com/file/d/1PXRwZcC_bnurCycNXgcXTBgza1WHSUSi/preview",
+  "dup_mark": "*"
+ },
+ {
+  "case_id": "RC30",
+  "source_file": "RC30.txt",
+  "procedure_to_extract": "The LPS-induced septic acute kidney injury model in mice treated with GTS-21.",
+  "domain_area": "Cardiovascular, respiratory and renal",
+  "pdf_url": "https://drive.google.com/file/d/1qd3wXX2Vu1AHn4-S6iyIvo8MQ0_vkjir/preview"
+ },
+ {
+  "case_id": "RC31",
+  "source_file": "RC31.pdf",
+  "procedure_to_extract": "The hepatocyte-specific Kctd17 knockdown experiment in mice fed a MASH-inducing diet.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1my_xE6Ms3Ldq0fNAgesVet21azmvmqv-/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC32",
+  "source_file": "RC32.txt",
+  "procedure_to_extract": "The 10-day broad-spectrum antibiotic treatment in young and older mice with gut microbiota follow-up.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1KoI8EumshmDphWIoNK962EUVn2CmVeMG/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC33",
+  "source_file": "RC33.pdf",
+  "procedure_to_extract": "The intracardiac injection of radiolabelled cancer cells in mice followed by PET imaging.",
+  "domain_area": "Pharmacology and drug delivery",
+  "pdf_url": "https://drive.google.com/file/d/1_CF55iqTdUrMbNR2COUbNVFBuSqKrFtz/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC34",
+  "source_file": "RC34.txt",
+  "procedure_to_extract": "The reproductive and developmental toxicity study in Sprague-Dawley rats (F0 and F1 generations).",
+  "domain_area": "Immunology, infection and vaccines",
+  "pdf_url": "https://drive.google.com/file/d/1fzYApIcgWr0WgbnW4ScwJdugLUpr45sO/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC35",
+  "source_file": "RC35.txt",
+  "procedure_to_extract": "The behavioural testing of mice with brain-specific RagA overexpression.",
+  "domain_area": "Neuroscience and behaviour",
+  "pdf_url": "https://drive.google.com/file/d/1OJ3vhbO_-ikHlZSM91Sx1c_BnqzbzZH6/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC36",
+  "source_file": "RC36.pdf",
+  "procedure_to_extract": "The in vivo TCDD dosing study in E-Rep transgenic reporter mice.",
+  "domain_area": "Metabolic, hepatic, gut, bone and endocrine",
+  "pdf_url": "https://drive.google.com/file/d/1g1Yyjn4TkT8ITIDtsZ9_cYVEQrdbWP5I/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC37",
+  "source_file": "RC37.txt",
+  "procedure_to_extract": "The LPS-induced fever model in rabbits (intravenous LPS, rectal temperature) used to test an antipyretic compound.",
+  "domain_area": "Pharmacology and drug delivery",
+  "pdf_url": "https://drive.google.com/file/d/14c81rmXiJCM7MSe5g8BBxPydlqsRL07C/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC38",
+  "source_file": "RC38.pdf",
+  "procedure_to_extract": "The exposure experiment in juvenile hook snout carp to beta-cypermethrin and pyraclostrobin, alone and combined.",
+  "domain_area": "Environmental and aquatic toxicology",
+  "pdf_url": "https://drive.google.com/file/d/1yKu9o8evR1q0cVpjN6hrK-T2dtorUBHI/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC39",
+  "source_file": "RC39.pdf",
+  "procedure_to_extract": "The in vivo bone-marrow micronucleus test in Swiss mice treated with the plant extract.",
+  "domain_area": "Toxicology (chemical safety)",
+  "pdf_url": "https://drive.google.com/file/d/1xMDMDEa-gn8IPoQccfSFzRTKyVBOo3Du/preview",
+  "dup_mark": "**"
+ },
+ {
+  "case_id": "RC40",
+  "source_file": "RC40.pdf",
+  "procedure_to_extract": "Whole-organ imaging and immunofluorescence analysis of prostate cancer and its metastases in the RapidCaP mouse model.",
+  "domain_area": "Oncology",
+  "pdf_url": "https://drive.google.com/file/d/1UblUDAT6cRly_tYE4M8MmfipEb00iexb/preview",
+  "dup_mark": "**"
+ }
+]

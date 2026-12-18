@@ -18,6 +18,7 @@ from app.api.routes import (
     feedback,
     health,
     methods,
+    reviewer,
     search,
     vocabularies,
 )
@@ -76,6 +77,7 @@ def create_app() -> FastAPI:
         methods.router,
         documents.router,
         feedback.router,
+        reviewer.router,
         admin.router,
         auth.router,
         vocabularies.router,
