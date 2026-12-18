@@ -64,6 +64,11 @@ export async function loadRoutes() {
   try {
     const data = await apiFetch('/vocabularies/routes')
     const items = data?.items ?? []
+    // DEBUG(vocab-race)
+    console.warn('[a3r-debug] loadRoutes response', {
+      count: items.length,
+      slugs: items.map((item) => item.slug),
+    })
     if (!items.length) return false
 
     setRoutes(items.map((item) => item.slug))
@@ -137,6 +142,7 @@ const LOADERS = {
 /** Load every vocabulary. Resolves with the names of those that failed or came back empty. */
 export async function loadVocabularies() {
   const names = Object.keys(LOADERS)
+  console.warn('[a3r-debug] loadVocabularies start', performance.now())
   const results = await Promise.all(names.map((name) => LOADERS[name]()))
   const failed = names.filter((_, index) => !results[index])
   if (failed.length) console.error(`Vocabularies not loaded: ${failed.join(', ')}`)

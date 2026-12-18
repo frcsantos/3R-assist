@@ -28,9 +28,17 @@ export default function ParametersPage() {
   const navigate = useNavigate()
   const analysis = location.state
 
-  const [experimentStates, setExperimentStates] = useState(() =>
-    resolveExperimentStates(analysis),
-  )
+  const [experimentStates, setExperimentStates] = useState(() => {
+    // DEBUG(vocab-race): raw analysis routes at mount, before normalization.
+    console.warn('[a3r-debug] ParametersPage mount', {
+      t: performance.now(),
+      rawRoutes: (analysis?.experiments ?? analysis?.experimentStates ?? []).map?.(
+        (e) => e?.raw?.route ?? e?.params?.route,
+      ),
+      analysisKeys: analysis ? Object.keys(analysis) : null,
+    })
+    return resolveExperimentStates(analysis)
+  })
   const [activeExperimentIndex, setActiveExperimentIndex] = useState(
     analysis?.activeExperimentIndex ?? 0,
   )

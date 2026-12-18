@@ -76,15 +76,30 @@ const EMPTY_ANIMAL_COUNTS = {
   per_group: '',
 }
 
+// DEBUG(vocab-race): log routes dropped because ROUTES does not contain them yet.
+function debugFilterRoutes(raw, canon) {
+  const kept = canon.filter((item) => ROUTES.includes(item))
+  const dropped = canon.filter((item) => !ROUTES.includes(item))
+  console.warn('[a3r-debug] normalizeRoutes', {
+    raw,
+    canon,
+    kept,
+    dropped,
+    ROUTES: [...ROUTES],
+    routesLoaded: ROUTES.length > 1,
+  })
+  return kept
+}
+
 function normalizeRoutes(route) {
   if (Array.isArray(route)) {
-    return route.map(canonicalRoute).filter((item) => ROUTES.includes(item))
+    return debugFilterRoutes(route, route.map(canonicalRoute))
   }
   if (typeof route === 'string' && route.trim()) {
-    return route
-      .split(',')
-      .map((part) => canonicalRoute(part.trim()))
-      .filter((item) => ROUTES.includes(item))
+    return debugFilterRoutes(
+      route,
+      route.split(',').map((part) => canonicalRoute(part.trim())),
+    )
   }
   return []
 }
