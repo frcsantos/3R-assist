@@ -185,11 +185,106 @@ function CheckIcon() {
   </svg>
 }
 
-function Field({ label, value, onChange, hint, options, multiline, rows = 3, required, notStated = false }) {
+const FIELD_INFO = {
+  study_type: {
+    text: 'Em uma linha, diga qual é o objetivo ou a hipótese do estudo, com os termos do próprio artigo. Inclua o desenho ou modelo e a exposição principal. Pode aproveitar palavras do objetivo, sem copiá-lo inteiro. Não é o que foi medido (isso vai em "Desfechos medidos") nem uma classificação sua pela substância.',
+    example: 'Avaliar a toxicidade oral subaguda de 28 dias da substância X em ratos',
+  },
+  procedure_text: {
+    text: 'Descreva em 1 a 3 frases o que foi feito com o animal, só no procedimento indicado em "procedimento a extrair". Não é o abstract nem a seção de métodos inteira: diga quem recebeu o quê, por qual via e por quanto tempo. Use só o artigo (inclusive tabelas e legendas). Se o texto apenas remete a outro trabalho, escreva NOT_STATED e cite o campo em "Campos apenas referenciados".',
+    example: 'Ratos Wistar machos receberam a substância X por gavagem, uma vez ao dia, durante 28 dias.',
+  },
+  species: {
+    text: 'Espécie dos animais do procedimento. Tecido ou órgão de um animal nomeado conta como essa espécie. Use "other" para espécies fora da lista. Deixe sem espécie apenas em cultura de células sem origem animal declarada.',
+    example: 'Olhos obtidos de bovinos em abatedouro: espécie bovina.',
+  },
+  sex: {
+    text: 'Sexo dos animais do procedimento: male, female, both ou NOT_STATED. Se o texto não diz, mas decorre do que está escrito, é inferência: cite "sex" em "Campos inferidos" e explique nas notas.',
+    example: 'O texto fala só em "ratas prenhes": female, e "sex" em Campos inferidos.',
+  },
+  strain_or_line: {
+    text: 'Linhagem, cepa ou linha transgênica, como escrita no artigo. Se o texto não informa, NOT_STATED; se só remete a outro trabalho, NOT_STATED e cite o campo em "Campos apenas referenciados".',
+    example: 'Wistar; C57BL/6J; camundongo transgênico APP/PS1',
+  },
+  animal_count: {
+    text: 'Número total de animais do procedimento, como inteiro. Use só o que está explícito: não some grupos por conta própria. Se não houver o total, NOT_STATED e explique nas notas o que o texto diz.',
+    example: '40. Se o texto só diz "10 por grupo": NOT_STATED, e nas notas "n = 10 por grupo".',
+  },
+  test_system_1: {
+    text: 'Sistema de teste do procedimento. Use in_vivo para o procedimento com animais.',
+    example: 'in_vivo',
+  },
+  test_system_2: {
+    text: 'Preencha só se o procedimento incluir também outro sistema. Caso contrário, deixe vazio.',
+    example: 'Teste 1: in_vivo; teste 2: ex_vivo (animal tratado e depois tecido analisado fora do corpo).',
+  },
+  route_1: {
+    text: 'Via do procedimento. Uma via por campo. Anestesia, sedação e eutanásia não contam, salvo se forem o objeto do estudo. Se a via não for relevante (exposição ambiental, cirurgia etc.), use not-applicable.',
+    example: 'Administração por gavagem: via oral.',
+  },
+  route_2: {
+    text: 'Segunda via, apenas se o procedimento usar mais de uma. Caso contrário, deixe vazio.',
+    example: 'Via 1: oral; via 2: dérmica.',
+  },
+  route_3: {
+    text: 'Terceira via, apenas se o procedimento usar três. Caso contrário, deixe vazio.',
+    example: 'Via 1: oral; via 2: dérmica; via 3: inalatória.',
+  },
+  application: {
+    text: 'Finalidade do estudo, escolhida da lista. É uma categoria da lista, diferente da descrição livre do objetivo ou hipótese.',
+    example: 'Estudo para avaliar a segurança de um ingrediente: escolha a opção de segurança da lista.',
+  },
+  endpoints: {
+    text: 'O que foi medido ou observado, nos termos do artigo, separado por ";". Não repita aqui o objetivo do estudo. Você não precisa mapear para o catálogo de métodos: a equipe faz isso depois.',
+    example: 'peso corporal; mortalidade; histopatologia do fígado',
+  },
+  regulatory_or_guideline_reference: {
+    text: 'Diretriz citada no artigo para este procedimento. Escreva "none" se o texto não cita nenhuma e NOT_STATED se não for possível saber.',
+    example: 'OECD TG 420',
+  },
+  inferred_fields: {
+    text: 'Nomes dos campos cujo valor não está escrito, mas decorre do texto. Separe por ";", explique cada um nas notas e use com parcimônia.',
+    example: 'sex; animal_count',
+  },
+  referenced_fields: {
+    text: 'Nomes dos campos que o texto apenas remete a outro trabalho. Nesses campos, escreva NOT_STATED e não busque a referência. Separe por ";".',
+    example: 'O texto diz "linhagem e dose como descrito anteriormente [12]": strain_or_line',
+  },
+  clarification_questions: {
+    text: 'Preencha se faltar informação que impeça descrever o procedimento para buscar métodos alternativos (espécie, substância, via ou desfecho não identificáveis). Até 3 perguntas objetivas ao autor.',
+    example: '1) Qual a via de administração da substância? 2) Qual a espécie usada?',
+  },
+  expert_notes: {
+    text: 'Observações livres: outros procedimentos importantes do artigo (uma linha, sem extraí-los), justificativas de inferências e até 2 trechos literais entre aspas.',
+    example: 'Inferi sexo: o texto diz "ratas prenhes". O artigo traz também um teste de 90 dias, não extraído.',
+  },
+  minutes_spent: {
+    text: 'Minutos do primeiro clique até a linha completa. É preenchido ao concluir o caso pelo cronômetro, e você pode ajustar.',
+    example: '18',
+  },
+}
+
+function InfoTip({ text, example }) {
+  return <span className="review-info">
+    <button type="button" className="review-info-button" aria-label="Mais informações sobre este campo">
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <path d="M8 7.2v3.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="8" cy="5" r=".9" fill="currentColor" />
+      </svg>
+    </button>
+    <span role="tooltip" className="review-info-tip">{text}{example && <span className="review-info-example"><strong>Exemplo:</strong> {example}</span>}</span>
+  </span>
+}
+
+function Field({ label, value, onChange, hint, info, options, multiline, rows = 3, required, notStated = false }) {
   const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   return <div className="review-field">
     <div className="review-field-heading">
-      <label htmlFor={id}>{label}{required && <span className="review-required" aria-label="obrigatório"> *</span>}</label>
+      <span className="review-label-group">
+        <label htmlFor={id}>{label}{required && <span className="review-required" aria-label="obrigatório"> *</span>}</label>
+        {info && <InfoTip text={info.text} example={info.example} />}
+      </span>
       {notStated && !options && <button type="button" className="review-not-stated" onClick={() => onChange('NOT_STATED')}>Não informado</button>}
     </div>
     {options ? (
@@ -468,7 +563,7 @@ function ReviewerWorkspace({ cases }) {
     const missing = CORE_FIELDS.filter((field) => !String(values[field] || '').trim())
     if (missing.length) {
       setMessage(`Antes de concluir, preencha: ${missing.map((field) => ({
-        study_type: 'tipo de estudo', procedure_text: 'procedimento',
+        study_type: 'descrição do objetivo/hipótese', procedure_text: 'descrição do que foi feito com o animal',
         species: 'espécie', endpoints: 'desfechos',
       })[field]).join(', ')}. Use NOT_STATED quando o artigo não informar.`)
       return
@@ -490,6 +585,7 @@ function ReviewerWorkspace({ cases }) {
   const field = (name, label, options = {}) => <Field
     key={name}
     label={label}
+    info={FIELD_INFO[name]}
     value={values[name] || ''}
     onChange={(value) => setField(name, value)}
     {...options}
@@ -543,8 +639,8 @@ function ReviewerWorkspace({ cases }) {
               <div className="review-timer"><div><span className="review-timer-icon">◷</span><span><strong>Tempo de leitura</strong><small>Registre o tempo gasto neste caso</small></span></div><span className="review-timer-value">{clockText(elapsed)}</span><button type="button" onClick={toggleTimer}>{active.runningSince ? 'Pausar' : 'Iniciar'}</button></div>
 
               <Section number="01" title="Identificação e estudo" description="Comece pelo desenho geral do procedimento.">
-                {field('study_type', 'Tipo de estudo ou modelo', { hint: 'Nome curto, fiel ao artigo', required: true, notStated: true })}
-                {field('procedure_text', 'Resumo do procedimento', { multiline: true, rows: 4, hint: 'Descreva o procedimento em 1 a 3 frases', required: true, notStated: true })}
+                {field('study_type', 'Descrição em 1 linha do objetivo/hipótese', { hint: 'Uma linha, com os termos do artigo. Ex.: avaliar a toxicidade oral subaguda de 28 dias da substância X em ratos', required: true, notStated: true })}
+                {field('procedure_text', 'Descrição do que foi feito com o animal', { multiline: true, rows: 4, hint: 'Em 1 a 3 frases. Ex.: ratos Wistar receberam a substância X por gavagem, diariamente, por 28 dias', required: true, notStated: true })}
               </Section>
 
               <Section number="02" title="Animais e sistema" description="Registre o que está explícito sobre os sujeitos.">
@@ -556,7 +652,7 @@ function ReviewerWorkspace({ cases }) {
               <Section number="03" title="Procedimento e finalidade" description="Uma via por campo; deixe as demais vazias.">
                 <div className="review-field-grid three">{field('route_1', 'Via 1', { options: REVIEWER_OPTIONS.route })}{field('route_2', 'Via 2', { options: REVIEWER_OPTIONS.route })}{field('route_3', 'Via 3', { options: REVIEWER_OPTIONS.route })}</div>
                 {field('application', 'Finalidade do estudo', { options: REVIEWER_OPTIONS.application })}
-                {field('endpoints', 'Desfechos medidos', { multiline: true, rows: 3, hint: 'Separe desfechos diferentes com ;', required: true, notStated: true })}
+                {field('endpoints', 'Desfechos medidos', { multiline: true, rows: 3, hint: 'O que foi medido/observado, nos termos do artigo. Ex.: peso corporal; mortalidade; histopatologia do fígado. Separe com ;', required: true, notStated: true })}
                 {field('regulatory_or_guideline_reference', 'Diretriz ou referência regulatória', { hint: 'Ex.: OECD TG 420; escreva none se não houver', notStated: true })}
               </Section>
 

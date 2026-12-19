@@ -138,6 +138,23 @@
 .review-field-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
 .review-field label { color: #475148; font-size: 11px; font-weight: 700; }
 .review-required { color: #a86049; }
+.review-label-group { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.review-info { position: relative; display: inline-flex; }
+.review-info-button { display: inline-flex; border: 0; padding: 0; background: transparent; color: #8fa08b; cursor: help; border-radius: 50%; }
+.review-info-button:hover, .review-info-button:focus-visible { color: #4f7554; }
+.review-info-button:focus-visible { outline: 2px solid #709875; outline-offset: 2px; }
+.review-info-tip {
+  display: none; position: absolute; z-index: 20; top: calc(100% + 6px); left: -8px;
+  width: 280px; max-width: 70vw; padding: 10px 12px; border-radius: 8px;
+  background: #2f3a2f; color: #f4f7f1; font-size: 11px; font-weight: 400; line-height: 1.5;
+  box-shadow: 0 8px 24px rgba(30, 40, 28, .25); white-space: normal;
+}
+.review-info-example { display: block; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .18); color: #cfe3c9; }
+.review-info-example strong { color: #f4f7f1; }
+.review-info:hover .review-info-tip, .review-info:focus-within .review-info-tip { display: block; }
+.review-field-grid > .review-field:nth-child(even) .review-info-tip,
+.review-field-grid.three > .review-field:nth-child(3n) .review-info-tip { left: auto; right: -8px; }
+.review-field-grid.three > .review-field:nth-child(2) .review-info-tip { left: -8px; right: auto; }
 .review-field input, .review-field select, .review-field textarea {
   display: block; width: 100%; border: 1px solid #dfe3da; border-radius: 8px;
   background: #fdfefc; color: #303a30; padding: 10px 11px;

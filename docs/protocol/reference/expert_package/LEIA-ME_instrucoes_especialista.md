@@ -30,7 +30,7 @@ Piloto de Calibração e Validação (Basket 1), protocolo §4. Você vai ler os
 
 | Coluna | O que registrar | Formato |
 |---|---|---|
-| `study_type` | Nome curto do estudo ou modelo | texto livre |
+| `study_type` | Descrição do experimento em 1 linha, com os termos do próprio artigo | texto livre |
 | `procedure_text` | Resumo do procedimento em 1–3 frases, fiel ao texto | texto livre |
 | `species` ▾ | Espécie dos animais do procedimento | lista |
 | `strain_or_line` | Linhagem, cepa ou linha transgênica | texto livre |
@@ -49,6 +49,12 @@ Piloto de Calibração e Validação (Basket 1), protocolo §4. Você vai ler os
 | `expert_notes` | Observações; até 2 trechos literais (via, número de animais) entre aspas | texto livre |
 
 O mapeamento dos desfechos para o catálogo de métodos **não** é sua tarefa; a equipe do estudo faz isso depois.
+
+### `study_type` × `endpoints`
+
+- **`study_type`** responde "que estudo é este?": o desenho ou modelo, com a exposição/estressor principal, em poucas palavras e nos termos do artigo. Ex.: `toxicidade oral subaguda de 28 dias`, `fotocarcinogênese por UV`, `irritação ocular ex vivo (olho bovino)`. Não invente classificação regulatória só pela substância.
+- **`endpoints`** responde "o que foi medido ou observado?": as variáveis de resultado, separadas por `;`. Ex.: `peso corporal; mortalidade; histopatologia do fígado`. Não repita aqui o nome do estudo.
+- Teste rápido: se a resposta cabe em "o estudo é um(a) ...", é `study_type`; se cabe em "mediram ...", é `endpoints`. Dados do tipo "toxicidade" ou "DL50" podem aparecer nos dois: no `study_type` como nome do estudo, em `endpoints` só se o artigo reporta isso como resultado medido (ex.: `mortalidade`, `DL50`).
 
 ## 5. Desconhecido, inferido e referenciado
 
