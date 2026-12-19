@@ -151,6 +151,26 @@
 }
 .review-info-example { display: block; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .18); color: #cfe3c9; }
 .review-info-example strong { color: #f4f7f1; }
+.review-multi { position: relative; }
+.review-multi-button {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px;
+  border: 1px solid #dfe3da; border-radius: 8px; background: #fdfefc; color: #303a30; padding: 6px 11px;
+  font: inherit; font-size: 12px; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+}
+.review-multi-button:hover { border-color: #b9ccb3; }
+.review-multi-button:focus-visible, .review-multi-button[aria-expanded="true"] { border-color: #709875; box-shadow: 0 0 0 3px #e8f2e5; outline: none; }
+.review-multi-placeholder { color: #a0a8a0; }
+.review-multi-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.review-multi-chip { background: #e8f2e5; color: #3f6044; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+.review-multi-caret { color: #8fa08b; flex: none; }
+.review-multi-menu {
+  position: absolute; z-index: 25; top: calc(100% + 4px); left: 0; right: 0; max-height: 240px; overflow-y: auto;
+  background: #fff; border: 1px solid #dfe3da; border-radius: 8px; padding: 4px; box-shadow: 0 10px 28px rgba(30, 40, 28, .16);
+}
+.review-multi-option { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 12px; color: #303a30; cursor: pointer; }
+.review-multi-option:hover { background: #f1f6ef; }
+.review-multi-option.is-disabled { color: #b0b6ad; cursor: not-allowed; }
+.review-field .review-multi-option input { display: inline-block; width: auto; padding: 0; margin: 0; border-radius: 3px; box-shadow: none; }
 .review-info:hover .review-info-tip, .review-info:focus-within .review-info-tip { display: block; }
 .review-field-grid > .review-field:nth-child(even) .review-info-tip,
 .review-field-grid.three > .review-field:nth-child(3n) .review-info-tip { left: auto; right: -8px; }

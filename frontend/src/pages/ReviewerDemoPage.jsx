@@ -159,7 +159,11 @@ async function downloadXlsx(cases, records) {
       cell.alignment = { vertical: 'top', wrapText: true }
       if (READONLY_COLUMNS.includes(field)) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDEDED' } }
       if (REVIEWER_DROPDOWNS[field]) {
-        cell.dataValidation = { type: 'list', allowBlank: true, formulae: [listRange[REVIEWER_DROPDOWNS[field]]] }
+        cell.dataValidation = {
+          type: 'list', allowBlank: true, formulae: [listRange[REVIEWER_DROPDOWNS[field]]],
+          // application may hold several values joined by ";", so only warn.
+          ...(field === 'application' ? { errorStyle: 'warning' } : {}),
+        }
       } else if (field === 'animal_count') {
         const ref = `${column.letter}${row}`
         cell.dataValidation = {
@@ -210,29 +214,17 @@ const FIELD_INFO = {
     text: 'Número total de animais do procedimento, como inteiro. Use só o que está explícito: não some grupos por conta própria. Se não houver o total, NOT_STATED e explique nas notas o que o texto diz.',
     example: '40. Se o texto só diz "10 por grupo": NOT_STATED, e nas notas "n = 10 por grupo".',
   },
-  test_system_1: {
-    text: 'Sistema de teste do procedimento. Use in_vivo para o procedimento com animais.',
-    example: 'in_vivo',
+  test_system: {
+    text: 'Marque todos os sistemas de teste do procedimento (no máximo 2). Use in_vivo para o procedimento com animais. Acrescente outro (ex.: ex_vivo) só se o procedimento incluir também esse sistema.',
+    example: 'in_vivo; ou in_vivo + ex_vivo (animal tratado e depois tecido analisado fora do corpo).',
   },
-  test_system_2: {
-    text: 'Preencha só se o procedimento incluir também outro sistema. Caso contrário, deixe vazio.',
-    example: 'Teste 1: in_vivo; teste 2: ex_vivo (animal tratado e depois tecido analisado fora do corpo).',
-  },
-  route_1: {
-    text: 'Via do procedimento. Uma via por campo. Anestesia, sedação e eutanásia não contam, salvo se forem o objeto do estudo. Se a via não for relevante (exposição ambiental, cirurgia etc.), use not-applicable.',
-    example: 'Administração por gavagem: via oral.',
-  },
-  route_2: {
-    text: 'Segunda via, apenas se o procedimento usar mais de uma. Caso contrário, deixe vazio.',
-    example: 'Via 1: oral; via 2: dérmica.',
-  },
-  route_3: {
-    text: 'Terceira via, apenas se o procedimento usar três. Caso contrário, deixe vazio.',
-    example: 'Via 1: oral; via 2: dérmica; via 3: inalatória.',
+  route: {
+    text: 'Marque todas as vias do procedimento (no máximo 3). Anestesia, sedação e eutanásia não contam, salvo se forem o objeto do estudo. Se a via não for relevante (exposição ambiental, cirurgia etc.), marque not-applicable.',
+    example: 'Gavagem: oral. Gavagem e aplicação na pele: oral + cutaneous.',
   },
   application: {
-    text: 'Finalidade do estudo, escolhida da lista. É uma categoria da lista, diferente da descrição livre do objetivo ou hipótese.',
-    example: 'Estudo para avaliar a segurança de um ingrediente: escolha a opção de segurança da lista.',
+    text: 'Marque todas as finalidades do estudo que o artigo declara. É uma escolha da lista, diferente da descrição livre do objetivo ou hipótese.',
+    example: 'Estudo de segurança de um ingrediente para aprovação: regulatory-use.',
   },
   endpoints: {
     text: 'O que foi medido ou observado, nos termos do artigo, separado por ";". Não repita aqui o objetivo do estudo. Você não precisa mapear para o catálogo de métodos: a equipe faz isso depois.',
@@ -275,6 +267,63 @@ function InfoTip({ text, example }) {
     </button>
     <span role="tooltip" className="review-info-tip">{text}{example && <span className="review-info-example"><strong>Exemplo:</strong> {example}</span>}</span>
   </span>
+}
+
+const NOT_STATED_OPTION = 'NOT_STATED'
+
+// NOT_STATED excludes the other options; the others fill up to `max`.
+function toggleOption(selected, option, max) {
+  if (selected.includes(option)) return selected.filter((item) => item !== option)
+  if (option === NOT_STATED_OPTION) return [NOT_STATED_OPTION]
+  const base = selected.filter((item) => item !== NOT_STATED_OPTION)
+  return max && base.length >= max ? base : [...base, option]
+}
+
+function MultiSelect({ label, options, selected, onChange, max, info, hint }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef(null)
+  const id = `multi-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+
+  useEffect(() => {
+    if (!open) return undefined
+    const close = (event) => { if (!rootRef.current?.contains(event.target)) setOpen(false) }
+    const onKey = (event) => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const atLimit = Boolean(max) && selected.length >= max
+  return <div className="review-field">
+    <div className="review-field-heading">
+      <span className="review-label-group">
+        <label htmlFor={id}>{label}</label>
+        {info && <InfoTip text={info.text} example={info.example} />}
+      </span>
+    </div>
+    <div className="review-multi" ref={rootRef}>
+      <button type="button" id={id} className="review-multi-button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        {selected.length
+          ? <span className="review-multi-chips">{selected.map((item) => <span key={item} className="review-multi-chip">{item}</span>)}</span>
+          : <span className="review-multi-placeholder">Selecione…</span>}
+        <span className="review-multi-caret" aria-hidden="true">▾</span>
+      </button>
+      {open && <div className="review-multi-menu" role="listbox" aria-multiselectable="true" aria-label={label}>
+        {options.map((option) => {
+          const checked = selected.includes(option)
+          const disabled = !checked && atLimit && option !== NOT_STATED_OPTION
+          return <label key={option} className={`review-multi-option${disabled ? ' is-disabled' : ''}`} role="option" aria-selected={checked}>
+            <input type="checkbox" checked={checked} disabled={disabled} onChange={() => onChange(toggleOption(selected, option, max))} />
+            <span>{option}</span>
+          </label>
+        })}
+      </div>}
+    </div>
+    {hint && <p className="review-field-hint">{hint}</p>}
+  </div>
 }
 
 function Field({ label, value, onChange, hint, info, options, multiline, rows = 3, required, notStated = false }) {
@@ -527,6 +576,15 @@ function ReviewerWorkspace({ cases }) {
     setRecords((current) => ({ ...current, [caseId]: { ...updater(current[caseId]), updatedAt: stamp } }))
   }
 
+  function setFields(patch) {
+    setMessage('')
+    updateRecord(activeCase.case_id, (record) => ({
+      ...record,
+      status: 'draft',
+      values: { ...record.values, ...patch },
+    }))
+  }
+
   function setField(field, value) {
     setMessage('')
     updateRecord(activeCase.case_id, (record) => ({
@@ -580,6 +638,17 @@ function ReviewerWorkspace({ cases }) {
       },
     }))
     setMessage('Caso concluído. Você ainda pode voltar e revisar a resposta.')
+  }
+
+  // Several choices stored in `columns`: one per column, or ";"-joined when there is a single column.
+  const multiField = (name, columns, label, list, { max, hint } = {}) => {
+    const selected = columns.flatMap((column) => String(values[column] || '').split(';'))
+      .map((item) => item.trim()).filter(Boolean)
+    const save = (next) => setFields(columns.length === 1
+      ? { [columns[0]]: next.join(';') }
+      : Object.fromEntries(columns.map((column, index) => [column, next[index] || ''])))
+    return <MultiSelect key={name} label={label} options={list} selected={selected} onChange={save}
+      max={max} info={FIELD_INFO[name]} hint={hint} />
   }
 
   const field = (name, label, options = {}) => <Field
@@ -646,12 +715,12 @@ function ReviewerWorkspace({ cases }) {
               <Section number="02" title="Animais e sistema" description="Registre o que está explícito sobre os sujeitos.">
                 <div className="review-field-grid">{field('species', 'Espécie', { options: REVIEWER_OPTIONS.species, required: true })}{field('sex', 'Sexo', { options: REVIEWER_OPTIONS.sex })}</div>
                 <div className="review-field-grid">{field('strain_or_line', 'Linhagem ou cepa', { notStated: true })}{field('animal_count', 'Total de animais', { hint: 'Número inteiro ou NOT_STATED', notStated: true })}</div>
-                <div className="review-field-grid">{field('test_system_1', 'Sistema de teste 1', { options: REVIEWER_OPTIONS.test_system })}{field('test_system_2', 'Sistema de teste 2', { options: REVIEWER_OPTIONS.test_system })}</div>
+                {multiField('test_system', ['test_system_1', 'test_system_2'], 'Sistema(s) de teste', REVIEWER_OPTIONS.test_system, { max: 2, hint: 'Marque até 2' })}
               </Section>
 
-              <Section number="03" title="Procedimento e finalidade" description="Uma via por campo; deixe as demais vazias.">
-                <div className="review-field-grid three">{field('route_1', 'Via 1', { options: REVIEWER_OPTIONS.route })}{field('route_2', 'Via 2', { options: REVIEWER_OPTIONS.route })}{field('route_3', 'Via 3', { options: REVIEWER_OPTIONS.route })}</div>
-                {field('application', 'Finalidade do estudo', { options: REVIEWER_OPTIONS.application })}
+              <Section number="03" title="Procedimento e finalidade" description="Marque todas as vias e finalidades que se aplicam.">
+                {multiField('route', ['route_1', 'route_2', 'route_3'], 'Via(s)', REVIEWER_OPTIONS.route, { max: 3, hint: 'Marque até 3 vias' })}
+                {multiField('application', ['application'], 'Finalidade(s) do estudo', REVIEWER_OPTIONS.application, { hint: 'Marque todas que se aplicam' })}
                 {field('endpoints', 'Desfechos medidos', { multiline: true, rows: 3, hint: 'O que foi medido/observado, nos termos do artigo. Ex.: peso corporal; mortalidade; histopatologia do fígado. Separe com ;', required: true, notStated: true })}
                 {field('regulatory_or_guideline_reference', 'Diretriz ou referência regulatória', { hint: 'Ex.: OECD TG 420; escreva none se não houver', notStated: true })}
               </Section>
